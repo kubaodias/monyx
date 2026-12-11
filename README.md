@@ -79,7 +79,11 @@ cannot answer says what is still missing instead — see
 - **History** — the month, searchable, filtered by account, category and then
   subcategory, with any row that is not on the household's default account — the
   first one on the list — carrying that account's name in its own colour; pick a category and the rows are totalled above them, so "how much
-  went on coffee" is a figure rather than an addition. Pulled down to sync. Today and
+  went on coffee" is a figure rather than an addition. Dragged sideways to step a
+  month, as well as by the arrows at the top: this is the screen you scroll, so
+  the switcher is a month of rows away from where the thumb is. Arriving from the
+  overview with one account selected, the list arrives narrowed to it — the same
+  statement the Dodaj button has always listened for. Pulled down to sync. Today and
   yesterday are labelled as such. Every figure here carries its unit, day
   headings included, and every figure that adds rows up is in złoty — a day
   holding euro purchases is converted, not summed in cents. The category menu

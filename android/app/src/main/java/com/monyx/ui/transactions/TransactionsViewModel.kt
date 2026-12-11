@@ -186,6 +186,15 @@ class TransactionsViewModel(
     }
 
     /**
+     * A month either side, for the swipe. Through [SelectedMonth] like every
+     * other way of changing it, so the gesture cannot drift away from the
+     * arrows it duplicates — or from the other two screens' idea of the month.
+     */
+    fun shiftPeriod(months: Long) {
+        selectedMonth.shift(months)
+    }
+
+    /**
      * The filter the navigator wants shown, applied to the live ViewModel.
      *
      * The transactions tab keeps its ViewModel across a tab switch, so a jump

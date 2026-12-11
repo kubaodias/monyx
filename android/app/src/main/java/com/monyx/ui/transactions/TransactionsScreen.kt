@@ -78,6 +78,7 @@ import com.monyx.data.Money
 import com.monyx.data.TransactionEntity
 import com.monyx.data.TransactionListItem
 import com.monyx.ui.MonthSwitcher
+import com.monyx.ui.monthSwipe
 import com.monyx.ui.SyncPullToRefresh
 import com.monyx.ui.theme.Palette
 import kotlinx.coroutines.launch
@@ -195,7 +196,15 @@ fun TransactionsScreen(
         // centimetre below where the identical control sits on Overview.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        // The gesture, on everything: the switcher is up at the top and the
+        // thumb is down at the bottom of a month of rows. See [monthSwipe] —
+        // it is horizontal, so the list keeps the vertical axis.
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .monthSwipe(viewModel::shiftPeriod),
+        ) {
             MonthSwitcher(
                 period = period,
                 onSelect = viewModel::setPeriod,

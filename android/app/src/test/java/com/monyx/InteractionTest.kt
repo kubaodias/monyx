@@ -13,9 +13,11 @@ import com.monyx.ui.add.categoryMarkOf
 import com.monyx.ui.add.familyHasChildren
 import com.monyx.ui.budget.BudgetBand
 import com.monyx.ui.budget.PlanDraft
+import com.monyx.ui.accountCarriedToLedger
 import com.monyx.ui.budget.PlanState
 import com.monyx.ui.budget.PlanningState
 import com.monyx.ui.budget.planningState
+import com.monyx.ui.monthSwipeShift
 import com.monyx.ui.budget.overBudgetBand
 import com.monyx.ui.overview.OverviewViewModel
 import com.monyx.ui.overview.PieSlice
@@ -628,6 +630,60 @@ class InteractionTest {
         assertEquals(false, empty.overAssigned)
         assertEquals(false, empty.seriouslyOverAssigned)
         assertEquals(false, empty.seriouslyOverspent)
+    }
+
+    @Test
+    fun `the overview's account comes with you to the ledger`() {
+        // "jak mam wybrane konto jedno na panelu glownym to klikniecie na
+        // transakcje powinno go ustawic w wyszukiwaniu transakcji" — the same
+        // statement the Dodaj button has listened for all along, now heard by
+        // the tab beside it.
+        assertEquals("acc-cash", accountCarriedToLedger(Destinations.OVERVIEW, "acc-cash"))
+    }
+
+    @Test
+    fun `the household's overview carries no account`() {
+        // Nothing selected is not a selection of nothing to look for.
+        assertEquals(null, accountCarriedToLedger(Destinations.OVERVIEW, null))
+    }
+
+    @Test
+    fun `a save on the keypad lands on an unfiltered ledger`() {
+        // The keypad's save goes to the ledger through the same function, to
+        // show the row that was just entered. A filter it never asked for could
+        // hide exactly that row — the account strip on the overview has nothing
+        // to do with where this one was filed.
+        assertEquals(null, accountCarriedToLedger(Destinations.ADD, "acc-cash"))
+        // And a tab tap from the ledger itself is the reset it has always been.
+        assertEquals(null, accountCarriedToLedger(Destinations.TRANSACTIONS, "acc-cash"))
+        assertEquals(null, accountCarriedToLedger(Destinations.BUDGET, "acc-cash"))
+        // No destination at all, which is what the controller answers before
+        // the graph has settled.
+        assertEquals(null, accountCarriedToLedger(null, "acc-cash"))
+    }
+
+    @Test
+    fun `dragging left asks for the month that comes after`() {
+        // Whichever way round it feels, it has to match every other page of
+        // anything: what you pull into view is what comes next. The arrows are
+        // the opposite on purpose — they point at what they fetch.
+        val threshold = 56f
+        assertEquals(1L, monthSwipeShift(-60f, threshold))
+        assertEquals(-1L, monthSwipeShift(60f, threshold))
+    }
+
+    @Test
+    fun `a drag short of the threshold changes nothing`() {
+        // A sloppy vertical flick carries a few pixels sideways with it, and a
+        // ledger that jumped a month on every scroll would be unusable.
+        val threshold = 56f
+        assertEquals(null, monthSwipeShift(0f, threshold))
+        assertEquals(null, monthSwipeShift(-55.9f, threshold))
+        assertEquals(null, monthSwipeShift(12f, threshold))
+        // Exactly at it counts: the latch fires once and the caller stops
+        // asking, so there is no boundary to flicker across.
+        assertEquals(1L, monthSwipeShift(-56f, threshold))
+        assertEquals(-1L, monthSwipeShift(56f, threshold))
     }
 
     @Test
