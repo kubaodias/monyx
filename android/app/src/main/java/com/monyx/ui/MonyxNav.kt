@@ -174,6 +174,20 @@ fun MonyxAppRoot(
  * the next time the budget tab was tapped — landing the user on transactions
  * every time, which is exactly the reported bug.
  */
+/**
+ * Which account a tab tap on the ledger arrives with: the overview's selection
+ * when the tap came from the overview, and nothing from anywhere else.
+ *
+ * Pulled out of the bar because it is the whole of a behaviour somebody asked
+ * for — "jak mam wybrane konto jedno na panelu glownym to klikniecie na
+ * transakcje powinno go ustawic w wyszukiwaniu transakcji" — and because the
+ * case that must NOT carry it is invisible at the call site: the keypad's save
+ * goes to the ledger through the same function, and the row just entered is the
+ * thing that ledger exists to show.
+ */
+internal fun accountCarriedToLedger(from: String?, overviewAccountId: String?): String? =
+    overviewAccountId.takeIf { from == Destinations.OVERVIEW }
+
 private fun NavController.switchTab(route: String) {
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
@@ -310,15 +324,45 @@ private fun MainScaffold(
     // included. Two copies of the filter reset will diverge, and the way it
     // shows is a bottom-bar tap that lands on a list still filtered to one
     // category from a budget row somebody tapped ten minutes ago.
-    fun selectTab(route: String) {
-        if (route == Destinations.TRANSACTIONS) {
+    fun selectTab(target: String) {
+        if (target == Destinations.TRANSACTIONS) {
             txCategoryId = null
             txPeriod = null
-            txAccountId = null
+            // One exception to the reset, and it is the same statement the
+            // Dodaj button already listens for: standing on the overview with
+            // one account chosen, the ledger that opens is THAT account's
+            // ledger. Somebody has just said which money they are dealing
+            // with, on the screen they said it on, and the list they want next
+            // is of the figures they were looking at — not of the household's.
+            //
+            // No archived guard here, unlike the keypad: the keypad must not
+            // file a new row into a finished account, while this filter is
+            // built to hold one (see filterableAccounts). Narrowing a ledger to
+            // a finished account is a reasonable question; adding to it is not.
+            //
+            // Where the tap came FROM is asked of the controller, never read
+            // from the captured `route`, for the reason openTransactions spells
+            // out below: the graph's destination lambdas are remembered from an
+            // early composition, so `route` inside them is whatever was current
+            // when the graph was built. One of those lambdas is the keypad's
+            // onSaved, which comes through here and must land on an UNFILTERED
+            // ledger — the row just entered is the thing it exists to show. A
+            // stale "overview" would have filtered it.
+            txAccountId = accountCarriedToLedger(
+                from = navController.currentDestination?.route,
+                overviewAccountId = overviewAccountId,
+            )
             txDay = null
             txOrigin = null
+            // Bumped for the same reason every jump in bumps it: the screen
+            // applies the filter from a LaunchedEffect keyed on these values,
+            // so asking for the SAME account twice is not a change and would
+            // do nothing. Overview with Gotówka selected, tab across, clear the
+            // chip by hand to compare, go back, tab across again — without this
+            // the list would stay cleared.
+            txRevision += 1
         }
-        navController.switchTab(route)
+        navController.switchTab(target)
     }
 
     fun openTransactions(
